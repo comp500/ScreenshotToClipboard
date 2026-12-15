@@ -75,9 +75,8 @@ public class ScreenshotToClipboardClientTest implements FabricClientGameTest {
 		} catch (IOException | java.awt.datatransfer.UnsupportedFlavorException e) {
 			throw new RuntimeException(e);
 		} finally {
-			if (previous != null) {
-				clipboard.setContents(previous, null);
-			}
+			// An empty clipboard has no contents to put back, so leave an empty string instead of the screenshot.
+			clipboard.setContents(previous != null ? previous : new StringSelection(""), null);
 		}
 	}
 
