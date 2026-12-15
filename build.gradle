@@ -1,7 +1,5 @@
 plugins {
-    id 'dev.architectury.loom' version '1.6-SNAPSHOT' apply false
-    id 'architectury-plugin' version '3.4-SNAPSHOT'
-    id 'com.github.johnrengelman.shadow' version '8.1.1' apply false
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
 
     id "com.github.breadmoirai.github-release" version "2.5.2"
     id "org.ajoberstar.grgit" version "5.0.0-rc.3"
@@ -37,18 +35,15 @@ ext {
     changelogGithub = getChangelog(null)
 }
 
-architectury {
-    minecraft = project.minecraft_version
-}
+def gitVersion = getGitVersion(rootProject)
 
 allprojects {
     group = rootProject.maven_group
-    version = getGitVersion(rootProject)
+    version = gitVersion
 }
 
 subprojects {
-    apply plugin: 'dev.architectury.loom'
-    apply plugin: 'architectury-plugin'
+    apply plugin: 'net.fabricmc.fabric-loom'
     apply plugin: 'maven-publish'
 
     base {
@@ -65,11 +60,7 @@ subprojects {
     }
 
     dependencies {
-        minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
-        mappings loom.layered {
-            it.mappings("net.fabricmc:yarn:$rootProject.yarn_mappings:v2")
-            it.mappings("dev.architectury:yarn-mappings-patch-neoforge:$rootProject.yarn_mappings_patch_neoforge_version")
-        }
+        minecraft "com.mojang:minecraft:$rootProject.minecraft_version"
 
         // This library loads in OSX, but not in Windows - I'm including it here so I can compile on Windows
         implementation "ca.weblite:java-objc-bridge:1.0.0"
@@ -81,12 +72,12 @@ subprojects {
         // If you remove this line, sources will not be generated.
         withSourcesJar()
 
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
     }
 
     tasks.withType(JavaCompile).configureEach {
-        it.options.release = 21
+        it.options.release = 25
     }
 
     // Configure Maven publishing.
@@ -116,8 +107,7 @@ configurations {
 }
 
 dependencies {
-    githubReleaseJars(project(path: ":fabric", configuration: "remapJarOutput"))
-    githubReleaseJars(project(path: ":neoforge", configuration: "remapJarOutput"))
+    githubReleaseJars(project(path: ":fabric", configuration: "releaseJarOutput"))
 }
 
 if (System.getenv("GITHUB_TOKEN")) {

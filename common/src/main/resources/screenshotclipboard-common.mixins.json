@@ -2,12 +2,11 @@
 	"required": true,
 	"package": "link.infra.screenshotclipboard.common.mixin",
 	"minVersion": "0.8",
-	"compatibilityLevel": "JAVA_21",
+	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 	],
 	"client": [
-		"AWTHackMixin",
-		"NativeImagePointerAccessor"
+		"AWTHackMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

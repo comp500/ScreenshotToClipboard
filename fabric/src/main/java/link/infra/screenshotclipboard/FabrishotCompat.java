@@ -7,8 +7,8 @@ import me.ramidzkh.fabrishot.event.ScreenshotSaveCallback;
 
 public class FabrishotCompat {
 	public static void init() {
-		FramebufferCaptureCallback.EVENT.register((dim, buffer) ->
-			ScreenshotToClipboard.handleScreenshotAWT(buffer, dim.width(), dim.height(), 3));
+		// Fabrishot now passes the captured NativeImage instead of a raw RGB buffer
+		FramebufferCaptureCallback.EVENT.register(ScreenshotToClipboard::handleScreenshotAWT);
 
 		ScreenshotSaveCallback.EVENT.register(file ->
 			MacOSCompat.doCopyMacOS(file.toString()));
