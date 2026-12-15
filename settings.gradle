@@ -1,14 +1,13 @@
 pluginManagement {
     repositories {
-        maven { url "https://maven.fabricmc.net/" }
-        maven { url "https://maven.architectury.dev/" }
-        maven { url "https://files.minecraftforge.net/maven/" }
+        maven { url = "https://maven.fabricmc.net/" }
+        mavenCentral()
         gradlePluginPortal()
     }
 }
 
 rootProject.name = 'screenshot-to-clipboard'
 
-include 'common'
+// Only the Fabric build is set up for Minecraft 26.4. The common sources are compiled into
+// the Fabric jar directly, and the neoforge folder is kept but not built.
 include 'fabric'
-include 'neoforge'

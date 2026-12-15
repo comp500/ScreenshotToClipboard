@@ -1,8 +1,7 @@
 package link.infra.screenshotclipboard.common;
 
-import link.infra.screenshotclipboard.common.mixin.NativeImagePointerAccessor;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.NativeImage;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.util.Util;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.system.MemoryUtil;
@@ -19,9 +18,10 @@ import java.nio.ByteBuffer;
 public class ScreenshotToClipboard {
 	public static final String MOD_ID = "screenshotclipboard";
 	private static final Logger LOGGER = LogManager.getFormatterLogger("ScreenshotToClipboard");
+	public static final boolean IS_SYSTEM_MAC = Util.getPlatform() == Util.OS.OSX;
 
 	public static void init() {
-		if (!MinecraftClient.IS_SYSTEM_MAC) {
+		if (!IS_SYSTEM_MAC) {
 			// Test that the mixin was run properly
 			// Ensure AWT is loaded by forcing loadLibraries() to be called, will cause a HeadlessException if someone else already loaded AWT
 			try {
@@ -33,19 +33,17 @@ public class ScreenshotToClipboard {
 	}
 
 	public static void handleScreenshotAWT(NativeImage img) {
-		if (MinecraftClient.IS_SYSTEM_MAC) {
+		if (IS_SYSTEM_MAC) {
 			return;
 		}
 
 		// Only allow RGBA
-		if (img.getFormat() != NativeImage.Format.RGBA) {
+		if (img.format() != NativeImage.Format.RGBA) {
 			LOGGER.warn("Failed to capture screenshot: wrong format");
 			return;
 		}
 
-		// IntellIJ doesn't like this
-		//noinspection ConstantConditions
-		long imagePointer = ((NativeImagePointerAccessor) (Object) img).getPointer();
+		long imagePointer = img.getPointer();
 		ByteBuffer buf = MemoryUtil.memByteBufferSafe(imagePointer, img.getWidth() * img.getHeight() * 4);
 		if (buf == null) {
 			throw new RuntimeException("Invalid image");
@@ -55,7 +53,7 @@ public class ScreenshotToClipboard {
 	}
 
 	public static void handleScreenshotAWT(ByteBuffer byteBuffer, int width, int height, int components) {
-		if (MinecraftClient.IS_SYSTEM_MAC) {
+		if (IS_SYSTEM_MAC) {
 			return;
 		}
 

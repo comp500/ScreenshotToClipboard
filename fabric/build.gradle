@@ -1,29 +1,23 @@
 plugins {
-    id 'com.github.johnrengelman.shadow'
-
     id "com.modrinth.minotaur" version "2.+"
     id "com.matthewprenger.cursegradle" version "1.4.0"
 }
 
-architectury {
-    platformSetupLoomIde()
-    fabric()
+// The common sources are compiled straight into the Fabric jar.
+sourceSets {
+    main {
+        java.srcDir rootProject.file('common/src/main/java')
+        resources.srcDir rootProject.file('common/src/main/resources')
+    }
 }
 
-configurations {
-    common {
-        canBeResolved = true
-        canBeConsumed = false
-    }
-    compileClasspath.extendsFrom common
-    runtimeClasspath.extendsFrom common
-    developmentFabric.extendsFrom common
-
-    // Files in this configuration will be bundled into your mod using the Shadow plugin.
-    // Don't use the `shadow` configuration from the plugin itself as it's meant for excluding files.
-    shadowBundle {
-        canBeResolved = true
-        canBeConsumed = false
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "screenshotclipboard-gametest"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
     }
 }
 
@@ -34,13 +28,13 @@ repositories {
 }
 
 dependencies {
-    modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+    implementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
 
-    modCompileOnly "maven.modrinth:fabrishot:${rootProject.fabrishot_version}"
-    modCompileOnly fabricApi.module("fabric-api-base", rootProject.fabric_api_version)
+    compileOnly "maven.modrinth:fabrishot:${rootProject.fabrishot_version}"
+    compileOnly fabricApi.module("fabric-api-base", rootProject.fabric_api_version)
 
-    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
-    shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
+    // Only the client gametests use Fabric API
+    gametestImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
 }
 
 processResources {
@@ -51,25 +45,16 @@ processResources {
     }
 }
 
-shadowJar {
-    configurations = [project.configurations.shadowBundle]
-    archiveClassifier = 'dev-shadow'
-}
-
-remapJar {
-    input.set shadowJar.archiveFile
-}
-
 // TODO: infer from fabric.mod.json?!
-def supportedVersions = ["1.20.6", "1.21"]
-def versionSupportName = "(Fabric/Quilt 1.20.6+)"
+def supportedVersions = ["26.4"]
+def versionSupportName = "(Fabric/Quilt 26.4)"
 
 if (System.getenv("MODRINTH_TOKEN")) {
     modrinth {
         token = System.getenv("MODRINTH_TOKEN")
         projectId = rootProject.modrinth_id
         versionNumber = rootProject.mod_version + "+fabric"
-        uploadFile = remapJar
+        uploadFile = jar
         gameVersions = supportedVersions
         loaders = ["fabric", "quilt"]
         detectLoaders = false
@@ -87,7 +72,7 @@ if (System.getenv("CURSEFORGE_TOKEN")) {
             id = rootProject.curseforge_id_fabric
             releaseType = "release"
 
-            mainArtifact(remapJar) {
+            mainArtifact(jar) {
                 displayName = rootProject.mod_version + " " + versionSupportName
             }
             for (version in supportedVersions) {
@@ -103,12 +88,12 @@ if (System.getenv("CURSEFORGE_TOKEN")) {
 }
 
 configurations {
-    remapJarOutput {
+    releaseJarOutput {
         canBeConsumed = true
         canBeResolved = false
     }
 }
 
 artifacts {
-    remapJarOutput(remapJar) // For consumption by github release
+    releaseJarOutput(jar) // For consumption by github release
 }

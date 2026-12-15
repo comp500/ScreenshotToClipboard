@@ -2,7 +2,6 @@ package link.infra.screenshotclipboard.common;
 
 import ca.weblite.objc.Client;
 import ca.weblite.objc.Proxy;
-import net.minecraft.client.MinecraftClient;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -14,7 +13,7 @@ public class MacOSCompat {
 	// Thanks to @juliand665 for writing and testing most of this code, I don't have a Mac!
 
 	public static void doCopyMacOS(String path) {
-		if (!MinecraftClient.IS_SYSTEM_MAC) {
+		if (!ScreenshotToClipboard.IS_SYSTEM_MAC) {
 			return;
 		}
 
